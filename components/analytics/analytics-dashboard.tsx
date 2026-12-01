@@ -139,6 +139,9 @@ export function AnalyticsDashboard() {
   const requestSequenceRef = useRef(0);
 
   const latestMonth = analytics?.monthly.at(-1);
+  const latestMonthLabel = latestMonth
+    ? monthNames[Number(latestMonth.month.slice(-2)) - 1]?.toUpperCase()
+    : undefined;
   const period = analytics?.period;
   const currentScopeLabel = period ? scopeLabel(period) : "";
   const periodLabel = period ? periodLabels[period.kind] : "";
@@ -340,7 +343,7 @@ export function AnalyticsDashboard() {
               detail={`Rev ${percent(latestMonth?.momRevenueGrowth ?? null)}${latestMonth ? ` · ${latestMonth.month}` : ""}`}
             />
             <KpiCard
-              label="Latest YoY"
+              label={latestMonthLabel ? `Latest YoY (${latestMonthLabel})` : "Latest YoY"}
               value={
                 <span className="flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
                   <span className="whitespace-nowrap">
