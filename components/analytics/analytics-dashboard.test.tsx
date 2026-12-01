@@ -200,6 +200,7 @@ describe("AnalyticsDashboard", () => {
     render(<AnalyticsDashboard />);
 
     const card = within((await screen.findByText("Latest YoY (MAY)")).parentElement!);
+    expect(screen.getByText("Latest MoM (MAY)")).toBeVisible();
     expect(card.getByText("Qty")).toBeVisible();
     expect(card.getByText("10%")).toBeVisible();
     expect(card.getByText("Revenue")).toBeVisible();
@@ -393,8 +394,9 @@ describe("AnalyticsDashboard", () => {
 
     expect((await screen.findAllByText("1,200")).length).toBeGreaterThan(0);
     expect(screen.getByText("$456,000")).toBeVisible();
-    expect(screen.getByText("Qty 40%")).toBeVisible();
-    expect(screen.getByText(/Rev 53\.3%/i)).toBeVisible();
+    const momCard = within(screen.getByText("Latest MoM (JUN)").parentElement!);
+    expect(momCard.getByText("Qty 40%")).toBeVisible();
+    expect(momCard.getByText(/Rev 53\.3%/i)).toBeVisible();
     const yoyCard = within(screen.getByText("Latest YoY (JUN)").parentElement!);
     expect(yoyCard.getByText("20%")).toBeVisible();
     expect(yoyCard.getByText("25%")).toBeVisible();

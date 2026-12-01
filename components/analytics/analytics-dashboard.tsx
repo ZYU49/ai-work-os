@@ -338,7 +338,7 @@ export function AnalyticsDashboard() {
               }}
             />
             <KpiCard
-              label="Latest MoM"
+              label={latestMonthLabel ? `Latest MoM (${latestMonthLabel})` : "Latest MoM"}
               value={`Qty ${percent(latestMonth?.momQuantityGrowth ?? null)}`}
               detail={`Rev ${percent(latestMonth?.momRevenueGrowth ?? null)}${latestMonth ? ` · ${latestMonth.month}` : ""}`}
             />
