@@ -30,12 +30,12 @@ function createId(input: AddBriefingInput) {
 export function defaultBriefing(): BriefingEvent {
   return {
     id: "system-default-briefing",
-    kind: "midstate",
-    title: "Midstates October data updated",
+    kind: "sales",
+    title: "November sales data updated",
     message:
-      "October 2026 Midstates data is now available. Rolling 12 months: November 2025-October 2026.",
-    createdAt: "2026-11-13T15:30:00.000Z",
-    href: "/analytics/midstate",
+      "November 2026 sales data is now available. YoY compares January-November 2026 with January-November 2025.",
+    createdAt: "2026-12-01T20:40:00.000Z",
+    href: "/analytics",
   };
 }
 

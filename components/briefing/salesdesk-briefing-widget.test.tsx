@@ -18,7 +18,7 @@ describe("SalesDeskBriefingWidget", () => {
       title: "Sales data updated",
       message: "July sales data is ready for YTD and monthly comparison.",
       createdAt: "2026-07-27T13:00:00.000Z",
-      href: "/analytics",
+      href: "/analytics/midstate",
     });
 
     render(<SalesDeskBriefingWidget />);
@@ -29,9 +29,9 @@ describe("SalesDeskBriefingWidget", () => {
     );
     expect(screen.queryByText("ST")).not.toBeInTheDocument();
     expect(screen.getByText("SalesDesk Briefing")).toBeVisible();
-    expect(screen.getByText("Midstates October data updated")).toBeVisible();
+    expect(screen.getByText("November sales data updated")).toBeVisible();
     expect(
-      screen.getByText("October 2026 Midstates data is now available. Rolling 12 months: November 2025-October 2026."),
+      screen.getByText("November 2026 sales data is now available. YoY compares January-November 2026 with January-November 2025."),
     ).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "Open briefing calendar" }));
@@ -41,7 +41,7 @@ describe("SalesDeskBriefingWidget", () => {
     expect(screen.getByText("Sales data updated")).toBeVisible();
     expect(screen.getAllByRole("link", { name: "Open related page" }).map(
       (link) => link.getAttribute("href"),
-    )).toEqual(["/analytics/midstate", "/analytics"]);
+    )).toEqual(["/analytics", "/analytics/midstate"]);
   });
 
   test("allows later imports to become the latest update", () => {
@@ -49,7 +49,7 @@ describe("SalesDeskBriefingWidget", () => {
       kind: "sales",
       title: "Newer sales update",
       message: "A later report is ready.",
-      createdAt: "2026-11-14T13:00:00.000Z",
+      createdAt: "2026-12-02T13:00:00.000Z",
       href: "/analytics",
     });
 
@@ -57,6 +57,6 @@ describe("SalesDeskBriefingWidget", () => {
 
     expect(screen.getByText("Newer sales update")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Open briefing calendar" }));
-    expect(screen.getByText("Midstates October data updated")).toBeVisible();
+    expect(screen.getByText("November sales data updated")).toBeVisible();
   });
 });
