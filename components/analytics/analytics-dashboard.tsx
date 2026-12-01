@@ -356,7 +356,6 @@ export function AnalyticsDashboard() {
                   </span>
                 </span>
               }
-              detail={latestMonth?.month}
             />
           </div>
 

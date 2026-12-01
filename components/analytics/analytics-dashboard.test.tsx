@@ -205,7 +205,7 @@ describe("AnalyticsDashboard", () => {
     expect(card.getByText("10%")).toBeVisible();
     expect(card.getByText("Revenue")).toBeVisible();
     expect(card.getByText("15%")).toBeVisible();
-    expect(card.getByText("2026-05")).toBeVisible();
+    expect(card.queryByText("2026-05")).not.toBeInTheDocument();
   });
 
   test("loads and renders sales analytics from the API", async () => {
