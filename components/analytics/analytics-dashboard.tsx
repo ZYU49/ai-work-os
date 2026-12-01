@@ -152,6 +152,19 @@ export function AnalyticsDashboard() {
         ? `Partial data: ${availableMonthCount} of ${period.months.length} months available`
         : undefined
     : undefined;
+  const priorMonths = period?.months.filter((month) =>
+    period.availablePriorMonths.includes(month),
+  ).length ?? 0;
+  const priorTotals = analytics?.yoyComparison.reduce(
+    (totals, month) => ({
+      quantity: totals.quantity + (month.priorQuantity ?? 0),
+      revenue: totals.revenue + (month.priorRevenue ?? 0),
+    }),
+    { quantity: 0, revenue: 0 },
+  );
+  const priorCoverageDetail = period && priorMonths > 0 && priorMonths < period.months.length
+    ? `Partial data: ${priorMonths} of ${period.months.length} months available`
+    : undefined;
 
   const loadAnalytics = useCallback(async (nextFilters: SalesDashboardFilters) => {
     abortControllerRef.current?.abort();
@@ -305,11 +318,21 @@ export function AnalyticsDashboard() {
               label={`${periodLabel} Quantity`}
               value={availableMonthCount > 0 ? number(analytics.kpis.ytdQuantity) : "Unavailable"}
               detail={coverageDetail}
+              comparison={{
+                label: `${analytics.period.priorYear} ${periodLabel} Quantity`,
+                value: priorMonths > 0 && priorTotals ? number(priorTotals.quantity) : "Unavailable",
+                detail: priorCoverageDetail,
+              }}
             />
             <KpiCard
               label={`${periodLabel} Sales`}
               value={availableMonthCount > 0 ? money(analytics.kpis.ytdRevenue) : "Unavailable"}
               detail={coverageDetail}
+              comparison={{
+                label: `${analytics.period.priorYear} ${periodLabel} Sales`,
+                value: priorMonths > 0 && priorTotals ? money(priorTotals.revenue) : "Unavailable",
+                detail: priorCoverageDetail,
+              }}
             />
             <KpiCard
               label="Latest MoM"

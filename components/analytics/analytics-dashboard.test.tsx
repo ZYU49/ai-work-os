@@ -173,6 +173,25 @@ describe("AnalyticsDashboard", () => {
     vi.unstubAllGlobals();
   });
 
+  test("shows last year's selected-period totals below the current KPIs", async () => {
+    const result = createAnalyticsResponse(1200, "Acme Tire", reportingPeriod({
+      kind: "period", currentYear: 2025, priorYear: 2024, startMonth: 4, endMonth: 5,
+      months: [4, 5], availableCurrentMonths: [4, 5], availablePriorMonths: [4, 5],
+    }));
+    const may = result.analytics.yoyComparison[0];
+    result.analytics.yoyComparison.unshift({ ...may, month: "04", monthLabel: "Apr", priorQuantity: 250, priorRevenue: 30000 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => result }));
+    render(<AnalyticsDashboard />);
+
+    const qtyCard = within((await screen.findByText("Period Quantity")).parentElement!);
+    expect(qtyCard.getByText("1,200")).toBeVisible();
+    expect(qtyCard.getByText("2024 Period Quantity")).toBeVisible();
+    expect(qtyCard.getByText("850")).toBeVisible();
+    const salesCard = within(screen.getByText("Period Sales").parentElement!);
+    expect(salesCard.getByText("2024 Period Sales")).toBeVisible();
+    expect(salesCard.getByText("$90,000")).toBeVisible();
+  });
+
   test("shows quantity and revenue as separate values in Latest YoY", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
