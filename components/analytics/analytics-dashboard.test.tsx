@@ -8,6 +8,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";
@@ -170,6 +171,21 @@ describe("AnalyticsDashboard", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  test("shows quantity and revenue as separate values in Latest YoY", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => createAnalyticsResponse(1200),
+    }));
+    render(<AnalyticsDashboard />);
+
+    const card = within((await screen.findByText("Latest YoY")).parentElement!);
+    expect(card.getByText("Qty")).toBeVisible();
+    expect(card.getByText("10%")).toBeVisible();
+    expect(card.getByText("Revenue")).toBeVisible();
+    expect(card.getByText("15%")).toBeVisible();
+    expect(card.getByText("2026-05")).toBeVisible();
   });
 
   test("loads and renders sales analytics from the API", async () => {
@@ -360,8 +376,9 @@ describe("AnalyticsDashboard", () => {
     expect(screen.getByText("$456,000")).toBeVisible();
     expect(screen.getByText("Qty 40%")).toBeVisible();
     expect(screen.getByText(/Rev 53\.3%/i)).toBeVisible();
-    expect(screen.getByText("Qty 20%")).toBeVisible();
-    expect(screen.getByText(/Rev 25%/i)).toBeVisible();
+    const yoyCard = within(screen.getByText("Latest YoY").parentElement!);
+    expect(yoyCard.getByText("20%")).toBeVisible();
+    expect(yoyCard.getByText("25%")).toBeVisible();
     expect(screen.queryByText("Avg Unit Price")).not.toBeInTheDocument();
     expect(screen.queryByText("Active Customers")).not.toBeInTheDocument();
     expect(screen.getByText("YoY Comparison")).toBeVisible();

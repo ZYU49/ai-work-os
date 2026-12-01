@@ -318,8 +318,19 @@ export function AnalyticsDashboard() {
             />
             <KpiCard
               label="Latest YoY"
-              value={`Qty ${percent(latestMonth?.yoyQuantityGrowth ?? null)}`}
-              detail={`Rev ${percent(latestMonth?.yoyRevenueGrowth ?? null)}${latestMonth ? ` · ${latestMonth.month}` : ""}`}
+              value={
+                <span className="flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
+                  <span className="whitespace-nowrap">
+                    <span className="block text-xs font-medium text-zinc-500">Qty</span>
+                    {percent(latestMonth?.yoyQuantityGrowth ?? null)}
+                  </span>
+                  <span className="whitespace-nowrap">
+                    <span className="block text-xs font-medium text-zinc-500">Revenue</span>
+                    {percent(latestMonth?.yoyRevenueGrowth ?? null)}
+                  </span>
+                </span>
+              }
+              detail={latestMonth?.month}
             />
           </div>
 
