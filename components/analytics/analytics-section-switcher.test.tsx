@@ -20,7 +20,11 @@ describe("AnalyticsSectionSwitcher", () => {
     expect(
       screen.getByRole("link", { name: "Midstate Member Analytics" }),
     ).toHaveAttribute("href", "/analytics/midstate");
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Customers" })).toHaveAttribute(
+      "href",
+      "/analytics/customers",
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(3);
     expect(screen.queryByRole("link", { name: "Warehouse Overdue" })).not.toBeInTheDocument();
   });
 
