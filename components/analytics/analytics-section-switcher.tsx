@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type AnalyticsSection = "sales" | "customers" | "midstate";
+type AnalyticsSection = "sales" | "midstate";
 
 const sections: Array<{
   id: AnalyticsSection;
@@ -8,7 +8,6 @@ const sections: Array<{
   href: string;
 }> = [
   { id: "sales", label: "Sales Analytics", href: "/analytics" },
-  { id: "customers", label: "Customers", href: "/analytics/customers" },
   {
     id: "midstate",
     label: "Midstate Member Analytics",

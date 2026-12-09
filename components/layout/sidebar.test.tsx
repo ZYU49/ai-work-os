@@ -43,6 +43,20 @@ describe("Sidebar", () => {
     expect(link).toHaveAttribute("aria-current", "page");
   });
 
+  test("places Customers directly below Analytics and marks only Customers current", () => {
+    usePathnameMock.mockReturnValue("/analytics/customers");
+
+    render(<Sidebar />);
+
+    const nav = within(screen.getByRole("navigation", { name: "Primary" }));
+    const analytics = nav.getByRole("link", { name: "Analytics" });
+    const customers = nav.getByRole("link", { name: "Customers" });
+    expect(analytics.nextElementSibling).toBe(customers);
+    expect(customers).toHaveAttribute("href", "/analytics/customers");
+    expect(customers).toHaveAttribute("aria-current", "page");
+    expect(analytics).not.toHaveAttribute("aria-current");
+  });
+
   test("places the SalesDesk briefing entry inside the sidebar", () => {
     usePathnameMock.mockReturnValue("/dashboard");
 

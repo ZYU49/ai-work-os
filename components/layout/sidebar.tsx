@@ -15,6 +15,7 @@ import {
   Search,
   Settings,
   StickyNote,
+  Users,
 } from "lucide-react";
 import { SalesDeskBriefingWidget } from "@/components/briefing/salesdesk-briefing-widget";
 import { cn } from "@/lib/cn";
@@ -23,6 +24,7 @@ const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Projects", href: "/projects", icon: FolderKanban },
   { label: "Analytics", href: "/analytics", icon: BarChart3 },
+  { label: "Customers", href: "/analytics/customers", icon: Users, nested: true },
   { label: "Mail", href: "/mail", icon: Inbox },
   { label: "Files", href: "/files", icon: FileText },
   { label: "Knowledge", href: "/knowledge", icon: BookOpen },
@@ -36,6 +38,9 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const activeItem = navItems.findLast(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+  );
 
   return (
     <aside className="flex border-b border-zinc-200 bg-white md:sticky md:top-0 md:h-screen md:w-64 md:flex-col md:border-b-0 md:border-r">
@@ -57,8 +62,7 @@ export function Sidebar() {
           className="flex flex-1 gap-1 overflow-x-auto p-2 md:flex-col md:overflow-y-auto md:overflow-x-visible"
         >
           {navItems.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const isActive = activeItem === item;
             const Icon = item.icon;
 
             return (
@@ -68,6 +72,7 @@ export function Sidebar() {
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 md:w-full",
+                  item.nested && "md:pl-8",
                   isActive && "bg-zinc-100 text-zinc-950",
                 )}
               >
