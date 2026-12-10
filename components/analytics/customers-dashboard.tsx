@@ -5,7 +5,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { ChartCard } from "@/components/analytics/chart-card";
 import { KpiCard } from "@/components/analytics/kpi-card";
 import {
-  buildCustomerTrend, findCustomerTrendItems, salesMonths, sumSales,
+  buildCustomerTrend, findCustomerTrendItems, getPriorYtdTotals, salesMonths, sumSales,
   type CustomerTrendData, type SalesTotals,
 } from "@/services/analytics/customer-trend-data";
 
@@ -13,6 +13,9 @@ const fieldClass = "h-9 min-w-0 w-full rounded-md border border-zinc-200 bg-whit
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const quantity = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const signedMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", signDisplay: "exceptZero" });
+const signedQuantity = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4, signDisplay: "exceptZero" });
+const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const colors = ["#3454d1", "#177663", "#71717a"];
 
 type Trend = ReturnType<typeof buildCustomerTrend>;
@@ -103,6 +106,20 @@ export function CustomersDashboard() {
   const totals = sumSales(trend.flatMap((point) => point.byYear[currentYear] ?? []));
   const latest = trend[lastMonth - 1]?.byYear[currentYear];
   const hasMatches = selectedRows.length > 0;
+  const priorTotals = compare && hasMatches ? getPriorYtdTotals(trend, currentYear, lastMonth) : null;
+
+  function ytdComparison(metric: keyof SalesTotals) {
+    if (!compare) return undefined;
+    const span = lastMonth > 1 ? `Jan-${salesMonths[lastMonth - 1]}` : "Jan";
+    const label = `${currentYear - 1} YTD (${span})`;
+    if (!priorTotals) return { label, value: "N/A", detail: hasMatches ? "Incomplete month coverage" : undefined };
+    const previous = priorTotals[metric];
+    const diff = totals[metric] - previous;
+    const isRevenue = metric === "revenue";
+    const difference = (isRevenue ? signedMoney : signedQuantity).format(diff);
+    const rate = previous > 0 ? signedPercent.format(diff / previous) : "rate N/A";
+    return { label, value: (isRevenue ? money : quantity).format(previous), detail: `YoY: ${difference} (${rate})` };
+  }
 
   return (
     <>
@@ -156,8 +173,10 @@ export function CustomersDashboard() {
         : <>
           <p className="text-xs text-zinc-600">{coverageLabel}</p>
           <div className="grid min-w-0 gap-3 sm:grid-cols-3">
-            <KpiCard label={`${currentYear} YTD Sales`} value={hasMatches ? money.format(totals.revenue) : "N/A"} />
-            <KpiCard label={`${currentYear} YTD Quantity`} value={hasMatches ? quantity.format(totals.quantity) : "N/A"} />
+            <KpiCard label={`${currentYear} YTD Sales`} value={hasMatches ? money.format(totals.revenue) : "N/A"}
+              comparison={ytdComparison("revenue")} />
+            <KpiCard label={`${currentYear} YTD Quantity`} value={hasMatches ? quantity.format(totals.quantity) : "N/A"}
+              comparison={ytdComparison("quantity")} />
             <KpiCard label={`Latest Month (${salesMonths[lastMonth - 1]})`}
               value={hasMatches && latest ? money.format(latest.revenue) : "N/A"}
               detail={hasMatches && latest ? `${quantity.format(latest.quantity)} units` : undefined} />

@@ -51,3 +51,19 @@ export function buildCustomerTrend(rows: CustomerTrendRow[], coverage: MonthCove
     ])),
   }));
 }
+
+export function getPriorYtdTotals(
+  trend: ReturnType<typeof buildCustomerTrend>,
+  currentYear: number,
+  lastMonth: number,
+): SalesTotals | null {
+  const period = trend.slice(0, lastMonth);
+  if (lastMonth < 1 || period.length !== lastMonth) return null;
+  const prior: SalesTotals[] = [];
+  for (const { byYear } of period) {
+    const previous = byYear[currentYear - 1];
+    if (!previous || !byYear[currentYear]) return null;
+    prior.push(previous);
+  }
+  return sumSales(prior);
+}

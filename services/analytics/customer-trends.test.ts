@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCustomerTrend, findCustomerTrendItems, type CustomerTrendRow } from "./customer-trend-data";
+import { buildCustomerTrend, findCustomerTrendItems, getPriorYtdTotals, type CustomerTrendRow } from "./customer-trend-data";
 
 const coverage = [{ year: 2025, months: [1, 11] }, { year: 2026, months: [1, 2, 11] }];
 const rows: CustomerTrendRow[] = [
@@ -22,5 +22,25 @@ describe("customer trends", () => {
     expect(findCustomerTrendItems(rows, "", "trailer wheel")).toEqual([rows[2], rows[3]]);
     const a = findCustomerTrendItems(rows, "", "A").filter(row => row.sku === "A");
     expect(buildCustomerTrend(a, coverage, [2026])[10].byYear[2026]).toEqual({ revenue: 17.34, quantity: 3 });
+  });
+
+  it("uses the same covered months for prior YTD and excludes extra prior months", () => {
+    const months = Array.from({ length: 11 }, (_, i) => i + 1);
+    const filtered = rows.filter((row) => row.sku === "B");
+    const priorDecember = { ...filtered[1], month: 12, revenue: 300, quantity: 10 };
+    const trend = buildCustomerTrend([...filtered, priorDecember], [
+      { year: 2026, months }, { year: 2025, months: [...months, 12] },
+    ], [2025, 2026]);
+    expect(getPriorYtdTotals(trend, 2026, 11)).toEqual({ revenue: -20, quantity: -1 });
+  });
+
+  it("distinguishes a complete period with no sales from incomplete source coverage", () => {
+    const covered = buildCustomerTrend([], [
+      { year: 2026, months: [1, 2] }, { year: 2025, months: [1, 2] },
+    ], [2025, 2026]);
+    expect(getPriorYtdTotals(covered, 2026, 2)).toEqual({ revenue: 0, quantity: 0 });
+    expect(getPriorYtdTotals(covered, 2026, 0)).toBeNull();
+    const incomplete = buildCustomerTrend(rows, coverage, [2025, 2026]);
+    expect(getPriorYtdTotals(incomplete, 2026, 11)).toBeNull();
   });
 });
