@@ -8,6 +8,7 @@ const focusAccounts = [
   "TIRE DISCOUNTERS",
   "TRACTOR SUPPLY COMPANY",
   "WAL-MART.COM",
+  "DIRECT DISTRIBUTORS, INC",
 ];
 
 export function selectCustomerTrendAccounts(sourceNames: Iterable<string>) {
