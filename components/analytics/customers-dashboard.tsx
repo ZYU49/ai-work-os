@@ -106,19 +106,25 @@ export function CustomersDashboard() {
   const totals = sumSales(trend.flatMap((point) => point.byYear[currentYear] ?? []));
   const latest = trend[lastMonth - 1]?.byYear[currentYear];
   const hasMatches = selectedRows.length > 0;
-  const priorTotals = compare && hasMatches ? getPriorYtdTotals(trend, currentYear, lastMonth) : null;
+  const historicalYtd = compare ? [currentYear - 1, currentYear - 2].map((year) => ({
+    year,
+    totals: hasMatches ? getPriorYtdTotals(trend, currentYear, lastMonth, year) : null,
+  })) : [];
 
   function ytdComparison(metric: keyof SalesTotals) {
-    if (!compare) return undefined;
     const span = lastMonth > 1 ? `Jan-${salesMonths[lastMonth - 1]}` : "Jan";
-    const label = `${currentYear - 1} YTD (${span})`;
-    if (!priorTotals) return { label, value: "N/A", detail: hasMatches ? "Incomplete month coverage" : undefined };
-    const previous = priorTotals[metric];
-    const diff = totals[metric] - previous;
     const isRevenue = metric === "revenue";
-    const difference = (isRevenue ? signedMoney : signedQuantity).format(diff);
-    const rate = previous > 0 ? signedPercent.format(diff / previous) : "rate N/A";
-    return { label, value: (isRevenue ? money : quantity).format(previous), detail: `YoY: ${difference} (${rate})` };
+    return historicalYtd.map(({ year, totals: previousTotals }) => {
+      const label = `${year} YTD (${span})`;
+      if (!previousTotals) return { label, value: "N/A", detail: hasMatches ? "Incomplete month coverage" : undefined };
+      const previous = previousTotals[metric];
+      const value = (isRevenue ? money : quantity).format(previous);
+      if (year !== currentYear - 1) return { label, value };
+      const diff = totals[metric] - previous;
+      const difference = (isRevenue ? signedMoney : signedQuantity).format(diff);
+      const rate = previous > 0 ? signedPercent.format(diff / previous) : "rate N/A";
+      return { label, value, detail: `YoY: ${difference} (${rate})` };
+    });
   }
 
   return (

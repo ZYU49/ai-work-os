@@ -43,4 +43,17 @@ describe("customer trends", () => {
     const incomplete = buildCustomerTrend(rows, coverage, [2025, 2026]);
     expect(getPriorYtdTotals(incomplete, 2026, 11)).toBeNull();
   });
+
+  it("compares the second prior year through the same cutoff, independent of last year's coverage", () => {
+    const completeYear = Array.from({ length: 12 }, (_, index) => index + 1);
+    const november = { ...rows[0], year: 2024 };
+    const december = { ...november, month: 12, revenue: 500, quantity: 40 };
+    const trend = buildCustomerTrend([november, december], [
+      { year: 2026, months: completeYear.slice(0, 11) },
+      { year: 2025, months: [1] },
+      { year: 2024, months: completeYear },
+    ], [2024, 2025, 2026]);
+    expect(getPriorYtdTotals(trend, 2026, 11)).toBeNull();
+    expect(getPriorYtdTotals(trend, 2026, 11, 2024)).toEqual({ revenue: 12.34, quantity: 2 });
+  });
 });

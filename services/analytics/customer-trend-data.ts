@@ -56,12 +56,13 @@ export function getPriorYtdTotals(
   trend: ReturnType<typeof buildCustomerTrend>,
   currentYear: number,
   lastMonth: number,
+  priorYear = currentYear - 1,
 ): SalesTotals | null {
   const period = trend.slice(0, lastMonth);
   if (lastMonth < 1 || period.length !== lastMonth) return null;
   const prior: SalesTotals[] = [];
   for (const { byYear } of period) {
-    const previous = byYear[currentYear - 1];
+    const previous = byYear[priorYear];
     if (!previous || !byYear[currentYear]) return null;
     prior.push(previous);
   }
